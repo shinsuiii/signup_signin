@@ -28,6 +28,14 @@ class SignIn(BaseModel):
     identifier: UsernameStr | EmailStr
     password: PasswordStr
 
+class NotAuthenticated(Exception):
+    pass
+
+
+@app.exception_handler(NotAuthenticated)
+async def not_authenticated_handler(request: Request, exc: NotAuthenticated):
+    return RedirectResponse(url="/", status_code=303)
+
 
 @app.get("/")
 def index(request: Request, access_token: Annotated[str | None, Cookie()] = None):
@@ -72,14 +80,12 @@ def logout_user(response: Response):
 
 def get_current_user(access_token: Annotated[str | None, Cookie()] = None) -> dict | None:
     if access_token is None:
-        raise HTTPException(status_code=401, detail="User not authenticated.")
+        raise NotAuthenticated()
     payload: dict | None = verify_jwt(access_token)
     if payload is None:
-        raise HTTPException(status_code=401, detail="Invalid or expired token.")
+        raise NotAuthenticated()
     return payload
 
 @app.get("/users/profile", status_code=200)
 def profile(request: Request, user: Annotated[dict, Depends(get_current_user)]):
-    if user is None:
-        raise HTTPException(status_code=401, detail="User no longer exists.")
     return templates.TemplateResponse(request=request, name="profile.html", context={"user": user})

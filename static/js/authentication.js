@@ -146,7 +146,7 @@ async function loginUser(userInfo) {
 
 async function userProfile() {
     const response = await fetch(`${BASE_URL}/users/profile`)
-    if (response.ok) window.location.href = '/users/profile'
+    if (response.ok && !response.redirected) window.location.href = '/users/profile'
     else throw new Error(`Check account failed: ${response.status}`)
 }
 
