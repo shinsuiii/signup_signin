@@ -42,9 +42,9 @@ async def get_user_id(conn, id: int) -> dict:
 
 def generate_jwt(user: dict) -> str:
     now = datetime.now(timezone.utc)
-    # return jwt.encode({**user,"iat": now, "exp": now + timedelta(minutes=ACCESS_AGE)}, ACCESS_KEY, algorithm=ALGORITHM)
     print("ACCESS TOKEN GENERATED")
     return jwt.encode({**user,"iat": now, "exp": now + timedelta(seconds=10)}, ACCESS_KEY, algorithm=ALGORITHM)
+    # return jwt.encode({**user,"iat": now, "exp": now + timedelta(minutes=ACCESS_AGE)}, ACCESS_KEY, algorithm=ALGORITHM)
 
 def verify_jwt(token: str) -> dict | None:
     try:
@@ -61,7 +61,7 @@ async def generate_refresh_token(conn, user_id: int, family_id: uuid.UUID | None
     await conn.execute("""
         INSERT INTO refresh_tokens (token_hash, user_id, family_id, expires_at)
         VALUES (%s, %s, %s, now() + %s)
-    """, (hash_token(raw_token), user_id, family_id or uuid.uuid4(), timedelta(seconds=15)))
+    """, (hash_token(raw_token), user_id, family_id or uuid.uuid4(), timedelta(seconds=60)))
     print("REFRESH TOKEN GENERATED")
     return raw_token
 
