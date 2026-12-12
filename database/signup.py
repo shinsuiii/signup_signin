@@ -1,36 +1,24 @@
-import os
 import bcrypt
-import psycopg
-from dotenv import load_dotenv
+import asyncio
 
-load_dotenv()
-connection_params: str = f"""
-    dbname=signup_signin_db
-    user=postgres
-    password={os.getenv('db_pass')}
-    host=localhost
-    port=5432
-"""
 
-def get_user(identifier) -> bool:
-    with psycopg.connect(connection_params, autocommit=True) as connection:
-        with connection.cursor() as cursor:
-            column: str = "email" if "@" in identifier else "username"
-            cursor.execute(f"SELECT EXISTS(SELECT 1 FROM users WHERE {column} = %(value)s);", {"value": identifier})
-            return cursor.fetchone()[0]
+async def get_user(conn, identifier: str) -> bool:
+    column: str = "email" if "@" in identifier else "username"
+    cur = await conn.execute(f"""
+        SELECT EXISTS(
+            SELECT 1 FROM users WHERE {column} = %s
+        )
+    """, (identifier,))
+
+    return (await cur.fetchone())[0]
+
+async def generate_user(conn, user_info) -> bool:
+    password_hash: str = await asyncio.to_thread(generate_pass_hash, user_info.password)
+    await conn.execute("""
+        INSERT INTO users (username, email, password_hash)
+        VALUES (%s, %s, %s)
+    """, (user_info.username, user_info.email, password_hash))
+    return True
 
 def generate_pass_hash(password_string: str) -> str :
-    password = password_string.encode("utf-8")
-    salt = bcrypt.gensalt(rounds=12)
-    return bcrypt.hashpw(password, salt).decode("utf-8")
-
-def generate_user(user_info) -> bool:
-    with psycopg.connect(connection_params, autocommit=True) as connection:
-        with connection.cursor() as cursor:
-            user: dict = {
-                    "username": user_info.username,
-                    "email": user_info.email,
-                    "password_hash":  generate_pass_hash(user_info.password)
-            }
-            cursor.execute("INSERT INTO users (username, email, password_hash) VALUES (%(username)s, %(email)s, %(password_hash)s);", user)
-            return True
+    return bcrypt.hashpw(password_string.encode("utf-8"), bcrypt.gensalt(rounds=12)).decode("utf-8")
