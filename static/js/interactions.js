@@ -7,12 +7,12 @@ import {
 } from './variables.js'
 
 import { 
-    createAccount, loginAccount,
-    fieldCheck,
-    logoutAccount,
-} from './authentication.js'
+    createAccount, loginAccount, fieldCheck, logoutAccount, trySilentRefresh
+} from './auth.js'
 
 export function interactions() {
+    if (window.location.pathname === '/') trySilentRefresh()
+
     // Open forms buttons
     createButton?.addEventListener('click', () => {
         if (createForm.classList.contains("hidden")) {
