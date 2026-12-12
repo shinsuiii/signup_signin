@@ -15,7 +15,7 @@ class SignUp(BaseModel):
 class SignIn(BaseModel):
     model_config = ConfigDict(regex_engine="python-re")
     identifier: UsernameStr | EmailStr
-    password: PasswordStr
+    password: str
 
 class NotAuthenticated(Exception):
     pass
