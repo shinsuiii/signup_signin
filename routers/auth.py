@@ -65,7 +65,7 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str) 
         # max_age=ACCESS_AGE * 60,
         max_age=10,
         httponly=True,
-        samesite="strict",
+        samesite="lax",
         path="/",
     )
     response.set_cookie(
@@ -74,7 +74,7 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str) 
         # max_age=int(REFRESH_AGE.total_seconds()),
         max_age=60,
         httponly=True,
-        samesite="strict",
+        samesite="lax",
         path=REFRESH_PATH,
     )
 
