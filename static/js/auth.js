@@ -62,9 +62,6 @@ async function checkAccExists(identifier) {
     const params = new URLSearchParams({identifier})
     const response = await fetch(`${BASE_URL}/users/signup?${params.toString()}`)
 
-    if (response.status === 422) {
-        alert('Check account failed, ensure proper credentials are met.')
-    }
     if (!response.ok) {
         throw new Error(`Check account failed: ${response.status}`)
     }
@@ -79,9 +76,6 @@ async function createUser(userInfo) {
         body: JSON.stringify(userInfo)
     })
 
-    if (response.status === 422) {
-        alert('Create account failed, ensure proper credentials are met.')
-    }
     if (!response.ok) {
         throw new Error(`Create account failed: ${response.status}`)
     }
@@ -109,10 +103,8 @@ export async function loginAccount(event) {
         
         loginForm.classList.add('hidden')
         loginForm.reset()
+        window.location.href = '/users/profile'
 
-        if (result.status_code=== 200) {
-            userProfile()
-        }
     } catch(error) {
         console.error(error)
         alert('Something went wrong. Please try again.')
@@ -144,19 +136,25 @@ async function loginUser(userInfo) {
     return await response.json()
 }
 
-async function userProfile() {
-    const response = await fetch(`${BASE_URL}/users/profile`)
-    if (response.ok && !response.redirected) window.location.href = '/users/profile'
-    else throw new Error(`Check account failed: ${response.status}`)
-}
-
 export async function logoutAccount() {
-    const response = await fetch(`${BASE_URL}/users/signout`, {
+    const response = await fetch(`${BASE_URL}/auth/signout`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
     })
     if (response.status === 204) window.location.href = '/'
     if (!response.ok) {
         throw new Error(`Account logout failed: ${response.status}`)
+    }
+}
+
+export async function trySilentRefresh() {
+    try {
+        const response = await fetch(`${BASE_URL}/auth/refresh`, {
+            method: 'POST',
+        })
+        if (response.ok) window.location.href = '/users/profile'
+
+    } catch (error) {
+        console.error(error)
     }
 }
