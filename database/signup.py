@@ -4,11 +4,11 @@ import asyncio
 
 async def get_user(conn, identifier: str) -> bool:
     column: str = "email" if "@" in identifier else "username"
-    cur = await conn.execute("""
+    cur = await conn.execute(f"""
         SELECT EXISTS(
-            SELECT 1 FROM users WHERE %s = %s
+            SELECT 1 FROM users WHERE {column} = %s
         )
-    """, (column, identifier))
+    """, (identifier,))
 
     return (await cur.fetchone())[0]
 
