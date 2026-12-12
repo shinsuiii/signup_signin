@@ -13,7 +13,7 @@ async def get_user(conn, identifier: str) -> bool:
     return (await cur.fetchone())[0]
 
 async def generate_user(conn, user_info) -> bool:
-    password_hash: str = await asyncio.to_thread(generate_pass_hash(user_info.password))
+    password_hash: str = await asyncio.to_thread(generate_pass_hash, user_info.password)
     await conn.execute("""
         INSERT INTO users (username, email, password_hash)
         VALUES (%s, %s, %s)
