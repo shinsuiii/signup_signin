@@ -48,7 +48,6 @@ async def refresh(response: Response, conn: DbConn, refresh_token: Annotated[str
         return failed
 
     set_auth_cookies(response, generate_jwt(user), result[1])
-    print("TOKEN REFRESHED!")
     return {"message": "Refreshed"}
 
 @router.post("/auth/signout", status_code=204)
@@ -62,8 +61,7 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str) 
     response.set_cookie(
         key="access_token",
         value=access_token,
-        # max_age=ACCESS_AGE * 60,
-        max_age=10,
+        max_age=ACCESS_AGE * 60,
         httponly=True,
         samesite="lax",
         path="/",
@@ -71,8 +69,7 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str) 
     response.set_cookie(
         key="refresh_token",
         value=refresh_token,
-        # max_age=int(REFRESH_AGE.total_seconds()),
-        max_age=60,
+        max_age=int(REFRESH_AGE.total_seconds()),
         httponly=True,
         samesite="lax",
         path=REFRESH_PATH,
