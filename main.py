@@ -3,7 +3,6 @@ import os
 
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
-from psycopg_pool import AsyncConnectionPool
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 
