@@ -15,13 +15,10 @@ from schemas import NotAuthenticated
 load_dotenv()
 DB_URL: str = os.getenv("DB_URL")
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.pool = AsyncConnectionPool(
-        DB_URL,
-        kwargs={"autocommit": True},
-        open=False,
-    )
+    app.state.pool = create_pool()
     await app.state.pool.open()
     yield
     await app.state.pool.close()
